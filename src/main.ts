@@ -1,6 +1,21 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { appConfig } from '@app/app.config';
+import { App } from '@app/app';
+import { environment } from './environments/environment';
 
-bootstrapApplication(App, appConfig)
+async function enableMocking() {
+  if (!environment.mockApiEnabled) {
+    return;
+  }
+
+  const { worker } = await import('./app/mock/browser');
+  await worker.start({
+    onUnhandledRequest: 'bypass',
+  });
+}
+
+enableMocking()
+  .then(() => {
+    bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+  })
   .catch((err) => console.error(err));
